@@ -43,3 +43,23 @@ To replace the prompts for selected tasks, save a JSON object such as the follow
 ```bash
 uv run --python .venv/bin/python convert_sklep.py --instructions prompts.json --seed 42 --output custom-train.jsonl
 ```
+
+## Generate the SKMTEB instruction dataset
+
+The SKMTEB converter writes 241,596 UTF-8 JSONL records in the same `instruction`, `input`, and `output` format.
+
+```bash
+uv venv --allow-existing .venv
+uv pip install --python .venv/bin/python huggingface_hub
+uv run --python .venv/bin/python count_skmteb_train.py --seed 42
+```
+
+| Training source | Rows | Task |
+| --- | ---: | --- |
+| NaiveNeuron/slovaksum | 165,298 | Summarize the article. The target is its reference summary. |
+| NaiveNeuron/SMESum | 64,001 | Summarize the article. The target is its headline and introduction, or its headline alone when the introduction is blank. |
+| NaiveNeuron/DemagogSK | 12,297 | Classify a statement using its original verdict |
+
+The converter downloads the pinned training files and checks each source's row count before replacing `skmteb-train.jsonl`. Use `--output PATH` to choose another destination. For a local copy, pass `--source-dir DIR` and place the training files under `DIR` at `NaiveNeuron/slovaksum/slovaksum-train.csv`, `NaiveNeuron/SMESum/data/train.jsonl`, and `NaiveNeuron/DemagogSK/data/train.jsonl`.
+
+Use `--instructions PATH` to override the Slovak prompts with a JSON object keyed by `summarization` or `fact-checking`. Each override is a single string or a nonempty array of strings.
