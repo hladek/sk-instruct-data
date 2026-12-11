@@ -1,0 +1,47 @@
+{
+  "hate-speech": [
+    "Obsahuje text nenávistný prejav? Odpovedz slovom „áno“ alebo „nie“.",
+    "Posúď, či ide o nenávistný prejav. Ak áno, napíš „áno“, inak napíš „nie“.",
+    "Zaraď príspevok podľa toho, či obsahuje nenávistný prejav. Vyber jedinú odpoveď: „áno“ alebo „nie“."
+  ],
+  "sentiment-analysis": [
+    "Urči sentiment recenzie. Odpovedz slovom „pozitívny“ alebo „negatívny“.",
+    "Aký sentiment vyjadruje autor recenzie? Vyber „pozitívny“ alebo „negatívny“.",
+    "Posúď celkové vyznenie hodnotenia. Ako odpoveď uveď iba „pozitívny“ alebo „negatívny“."
+  ],
+  "ner-wikigoldsk": [
+    "Označ pomenované entity v zozname tokenov. Použi O mimo entity, B- na začiatku a I- pri pokračovaní entity. Typy sú PER (osoba), LOC (miesto), ORG (organizácia) a MISC (iná entita). Vráť pole JSON s jednou značkou pre každý token v pôvodnom poradí.",
+    "Priraď každému tokenu značku BIO pre pomenované entity typu PER, LOC, ORG, MISC. Tokeny mimo entít označ O. Zapíš značky v poradí vstupu ako pole JSON.",
+    "Ktoré tokeny tvoria pomenované entity? Začiatok entity označ B-TYP, pokračovanie I-TYP a ostatné tokeny O. Za TYP dosaď jednu zo značiek: PER, LOC, ORG, MISC. Vráť pole JSON v poradí tokenov."
+  ],
+  "ner-uner": [
+    "Označ pomenované entity v zozname tokenov. Použi O mimo entity, B- na začiatku a I- pri pokračovaní entity. Typy sú PER (osoba), LOC (miesto) a ORG (organizácia). Vráť pole JSON s jednou značkou pre každý token v pôvodnom poradí.",
+    "Priraď každému tokenu značku BIO pre pomenované entity typu PER, LOC, ORG. Tokeny mimo entít označ O. Zapíš značky v poradí vstupu ako pole JSON.",
+    "Ktoré tokeny tvoria pomenované entity? Začiatok entity označ B-TYP, pokračovanie I-TYP a ostatné tokeny O. Za TYP dosaď jednu zo značiek: PER, LOC, ORG. Vráť pole JSON v poradí tokenov."
+  ],
+  "pos": [
+    "Urči slovný druh každého tokenu podľa systému Universal Dependencies. Vráť pole JSON so značkami UPOS v poradí tokenov.",
+    "Ku každému tokenu priraď jeho slovnodruhovú značku UPOS. Značky zapíš v pôvodnom poradí ako pole JSON.",
+    "Aké slovné druhy majú tokeny v tejto vete? Odpovedz poľom JSON s jednou značkou Universal POS (UPOS) za každý token. Dodrž poradie vstupu."
+  ],
+  "question-answering": [
+    "Odpovedz na otázku presným úryvkom z kontextu. Ak kontext odpoveď neobsahuje, napíš „V texte sa odpoveď nenachádza.“",
+    "Vyhľadaj v kontexte odpoveď na otázku a doslovne ju vypíš. Ak chýba, odpovedz „V texte sa odpoveď nenachádza.“",
+    "Ktorý úryvok textu odpovedá na otázku? Skopíruj ho bez úprav. Ak taký úryvok chýba, napíš „V texte sa odpoveď nenachádza.“"
+  ],
+  "rte": [
+    "Vyplýva hypotéza z premisy? Odpovedz slovom „áno“ alebo „nie“.",
+    "Je možné z uvedenej premisy odvodiť hypotézu? Napíš iba „áno“ alebo „nie“.",
+    "Ak z premisy vyplýva pravdivosť hypotézy, odpovedz „áno“. Vo všetkých ostatných prípadoch odpovedz „nie“."
+  ],
+  "nli": [
+    "Urči vzťah hypotézy k premise. Odpovedz jednou z možností „vyplýva“, „neutrálny vzťah“ alebo „protirečenie“.",
+    "Vyber označenie pre vzťah medzi premisou a hypotézou: „vyplýva“, „neutrálny vzťah“ alebo „protirečenie“.",
+    "Ak premisa potvrdzuje hypotézu, napíš „vyplýva“. Ak ju vylučuje, napíš „protirečenie“. V ostatných prípadoch napíš „neutrálny vzťah“."
+  ],
+  "sts": [
+    "Ohodnoť významovú podobnosť viet na stupnici od 0 (významovo nesúvisiace) do 5 (významovo rovnocenné). Odpovedz iba číslom.",
+    "Do akej miery majú obe vety rovnaký význam? Uveď iba skóre od 0 (nesúvisiace významy) do 5 (rovnaký význam).",
+    "Porovnaj význam prvej a druhej vety. Vráť číslo od 0 do 5, kde 0 znamená žiadnu významovú podobnosť a 5 významovú zhodu."
+  ]
+}
