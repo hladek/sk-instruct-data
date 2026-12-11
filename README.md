@@ -1,20 +1,50 @@
 # Slovak instruction-tuning datasets
 
-Generate Slovak instruction-tuning data from skLEP or SKMTEB training splits. Both converters write one UTF-8 JSONL record per source row.
+This repository prepares training data for instruction-tuning language models in Slovak. Each converter pairs a Slovak instruction with the source input and its reference answer, then writes one UTF-8 JSONL record per training example.
 
-## Generate the skLEP instruction dataset
+| Dataset | Converter | Examples | Tasks |
+| --- | --- | ---: | --- |
+| skLEP | [convert_sklep.py](convert_sklep.py) | 508,539 | Sentiment analysis, hate speech detection, named entity recognition, part-of-speech tagging, question answering, textual entailment, natural language inference, and semantic textual similarity |
+| SKMTEB | [convert_skmteb.py](convert_skmteb.py) | 241,596 | Article summarization and fact-checking |
 
-[convert_sklep.py](convert_sklep.py) generates 508,539 examples from all nine tasks in a pinned [skLEP dataset revision](https://huggingface.co/datasets/slovak-nlp/sklep/tree/10549a8c63542e6a0db4fcf5fcdc29b3e1b8c4e9).
+## Installation
 
-From the repository root, create a virtual environment and run the converter with uv.
+With Git, Python, and `uv` installed, clone the repository and install its dependencies into a virtual environment.
 
 ```bash
+git clone https://github.com/hladek/sk-instruct-data.git
+cd sk-instruct-data
 uv venv .venv
-uv pip install --python .venv/bin/python huggingface_hub
-uv run --python .venv/bin/python convert_sklep.py --seed 42
+uv pip install --python .venv/bin/python -r requirements.txt
 ```
 
-The converter downloads the training files from Hugging Face, checks the per-task counts, and writes `sklep-train.jsonl` after validating every output record. To use a local copy of the pinned dataset, pass `--source-dir /path/to/sklep` pointing to the directory containing the task folders.
+## Run the converters
+
+From the repository root, run either command or both.
+
+```bash
+uv run --python .venv/bin/python convert_sklep.py --seed 42
+uv run --python .venv/bin/python convert_skmteb.py --seed 42
+```
+
+The converters download pinned training files from Hugging Face and check the expected row counts before saving the final output. By default, they write `sklep-train.jsonl` and `skmteb-train.jsonl`, respectively, in the current directory. Use `--output PATH` to choose another file. Use the same `--seed` to reproduce prompt choices, or omit it for a fresh draw.
+
+### Use local training files
+
+For skLEP, point `--source-dir` at a local copy of the [pinned dataset revision](https://huggingface.co/datasets/slovak-nlp/sklep/tree/10549a8c63542e6a0db4fcf5fcdc29b3e1b8c4e9). Keep the training files in their task folders, as in `sentiment-analysis/train.json` and `pos/train.jsonl`.
+
+```bash
+uv run --python .venv/bin/python convert_sklep.py --source-dir /path/to/sklep --seed 42
+uv run --python .venv/bin/python convert_skmteb.py --source-dir /path/to/skmteb --seed 42
+```
+
+For SKMTEB, place the pinned training files under `--source-dir` using the paths below.
+
+| Relative path | Rows | Reference answer |
+| --- | ---: | --- |
+| `NaiveNeuron/slovaksum/slovaksum-train.csv` | 165,298 | The article's reference summary |
+| `NaiveNeuron/SMESum/data/train.jsonl` | 64,001 | The headline and introduction, or the headline alone when the introduction is blank |
+| `NaiveNeuron/DemagogSK/data/train.jsonl` | 12,297 | The statement's original verdict (`Pravda`, `Nepravda`, `Zavádzajúce`, or `Neoveriteľné`) |
 
 ## Record format
 
@@ -26,11 +56,13 @@ Each line has three string fields. A sentiment example might look like this:
 
 For the NER and POS tasks, the input string contains a JSON array of tokens and the output string contains the corresponding array of tags. Other tasks use text inputs and produce a class label, an extractive answer, or a similarity score.
 
-## Customize the skLEP prompts
+## Customize the prompts
 
-The converter chooses uniformly from three Slovak prompts per task and samples once per record. Use a seed to repeat the same choices, or omit it for a fresh draw. The task names and default prompts are in [instructions.sk.json](instructions.sk.json).
+Both converters choose one of three default Slovak prompts per record for each task. Pass `--instructions PATH` with a JSON object to override selected tasks. Each value can be a nonblank string or a nonempty array of nonblank strings. Omit a key to keep that task's defaults. Use the same answer labels and formats as the corresponding default prompts.
 
-To replace the prompts for selected tasks, save a JSON object such as the following as `prompts.json`. Each value can be a single instruction or a nonempty list of alternatives. Use the same answer labels and formats as the corresponding default prompts.
+### skLEP
+
+The task names and default prompts are in [instructions.sk.json](instructions.sk.json). Save overrides such as these in `sklep-prompts.json`.
 
 ```json
 {
@@ -43,25 +75,19 @@ To replace the prompts for selected tasks, save a JSON object such as the follow
 ```
 
 ```bash
-uv run --python .venv/bin/python convert_sklep.py --instructions prompts.json --seed 42 --output custom-train.jsonl
+uv run --python .venv/bin/python convert_sklep.py --instructions sklep-prompts.json --seed 42 --output custom-train.jsonl
 ```
 
-## Generate the SKMTEB instruction dataset
+### SKMTEB
 
-[convert_skmteb.py](convert_skmteb.py) generates 241,596 examples in the same `instruction`, `input`, and `output` format. From the repository root, run:
+Use the keys `summarization` and `fact-checking`. The `summarization` override applies to both SlovakSum and SMESum. For example, save this override in `skmteb-prompts.json`.
+
+```json
+{
+  "summarization": "Zhrň najdôležitejšie informácie z článku."
+}
+```
 
 ```bash
-uv venv --allow-existing .venv
-uv pip install --python .venv/bin/python huggingface_hub
-uv run --python .venv/bin/python convert_skmteb.py --seed 42
+uv run --python .venv/bin/python convert_skmteb.py --instructions skmteb-prompts.json --seed 42 --output custom-skmteb-train.jsonl
 ```
-
-| Training source | Rows | Task |
-| --- | ---: | --- |
-| NaiveNeuron/slovaksum | 165,298 | Summarize the article. The target is its reference summary. |
-| NaiveNeuron/SMESum | 64,001 | Summarize the article. The target is its headline and introduction, or its headline alone when the introduction is blank. |
-| NaiveNeuron/DemagogSK | 12,297 | Classify a statement using its original verdict (`Pravda`, `Nepravda`, `Zavádzajúce`, or `Neoveriteľné`). |
-
-The converter downloads the pinned training files and checks each source's row count before replacing `skmteb-train.jsonl`. Use `--output PATH` to choose another destination. For a local copy, pass `--source-dir DIR` and place the training files under `DIR` at `NaiveNeuron/slovaksum/slovaksum-train.csv`, `NaiveNeuron/SMESum/data/train.jsonl`, and `NaiveNeuron/DemagogSK/data/train.jsonl`.
-
-The converter chooses one of three default Slovak prompts per record for each task. Use `--seed` to reproduce the prompt choices. To override the defaults, pass `--instructions PATH` with a JSON object using the keys `summarization` and `fact-checking`. Each override can be a nonblank string or a nonempty array of nonblank strings. Omit a key to keep that task's defaults.
