@@ -91,3 +91,8 @@ Use the keys `summarization` and `fact-checking`. The `summarization` override a
 ```bash
 uv run --python .venv/bin/python convert_skmteb.py --instructions skmteb-prompts.json --seed 42 --output custom-skmteb-train.jsonl
 ```
+
+## Acknowledgement
+
+This work/research was carried out in the framework of CLARIN-SK infrastructure, the national node of the CLARIN-ERIC,
+and was supported by the Ministry of Education, Research, Development and Youth of the Slovak Republic.
